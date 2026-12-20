@@ -1,0 +1,29 @@
+name: Build JarvisTV
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip code
+        run: unzip -o JarvisTV.zip && cp -r JarvisTV/. .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - run: cp app/build/outputs/apk/debug/app-debug.apk JarvisTV.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: JarvisTV latest
+          files: JarvisTV.apk
